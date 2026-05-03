@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚽ Футбольный Квиз</title>
+    <style>
+        /* ========== СБРОС И БАЗОВЫЕ СТИЛИ ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            /* Футуристичный светлый градиентный фон с анимацией */
+            background: linear-gradient(135deg, #f0f4ff, #e0e7ff, #f5f0ff, #e8f5e9, #f0f4ff);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* ========== АНИМАЦИЯ ФОНА ========== */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ========== ПЛАВАЮЩИЕ ЧАСТИЦЫ НА ФОНЕ ========== */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ========== ОСНОВНОЙ КОНТЕЙНЕР ========== */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 700px;
+            padding: 20px;
+        }
+
+        /* ========== КАРТОЧКА ТЕСТА ========== */
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow:
+                0 8px 32px rgba(100, 120, 255, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            animation: cardAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        @keyframes cardAppear {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ========== ЗАГОЛОВОК ========== */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header .emoji-main {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 10px;
+            animation: bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #6b7280;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+
+        /* ========== ПРОГРЕСС-БАР ========== */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-info span {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed, #2563eb);
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        /* Анимация блика на прогресс-баре */
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.4),
+                transparent
+            );
+            animation: shimmer 2s ease infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* ========== ВОПРОС ========== */
+        .question-container {
+            animation: questionSlide 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes questionSlide {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question-emoji {
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            color: #1e293b;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* ========== ВАРИАНТЫ ОТВЕТОВ ========== */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 20px;
+            border: 2px solid rgba(79, 70, 229, 0.15);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 1rem;
+            color: #374151;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Эффект при наведении */
+        .option-btn:hover {
+            border-color: rgba(79, 70, 229, 0.4);
+            background: rgba(79, 70, 229, 0.05);
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.1);
+        }
+
+        .option-btn:active {
+            transform: translateX(8px) scale(0.98);
+        }
+
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e0e7ff, #f0f0ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #4f46e5;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover .option-letter {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+        }
+
+        /* ========== ПРАВИЛЬНЫЙ / НЕПРАВИЛЬНЫЙ ОТВЕТ ========== */
+        .option-btn.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.correct .option-letter {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .option-btn.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            animation: wrongShake 0.5s ease;
+        }
+
+        .option-btn.wrong .option-letter {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        /* Блокируем кнопки после выбора */
+        .options.locked .option-btn {
+            pointer-events: none;
+        }
+
+        /* ========== КНОПКА "ДАЛЕЕ" ========== */
+        .next-btn {
+            display: none;
+            margin-top: 25px;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.35);
+        }
+
+        .next-btn:active {
+            transform: translateY(0);
+        }
+
+        .next-btn.show {
+            display: block;
+            animation: fadeInUp 0.4s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== ЭКРАН РЕЗУЛЬТАТОВ ========== */
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: resultAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes resultAppear {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-emoji {
+            font-size: 80px;
+            display: block;
+            margin-bottom: 15px;
+            animation: resultBounce 1s ease infinite;
+        }
+
+        @keyframes resultBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(-5deg); }
+            75% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #1e293b;
+            margin: 15px 0;
+        }
+
+        .result-score span {
+            color: #4f46e5;
+        }
+
+        .result-message {
+            color: #6b7280;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* Круговая диаграмма результата */
+        .result-ring {
+            width: 160px;
+            height: 160px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .result-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .result-ring-bg {
+            fill: none;
+            stroke: #e0e7ff;
+            stroke-width: 10;
+        }
+
+        .result-ring-fill {
+            fill: none;
+            stroke: url(#ringGradient);
+            stroke-width: 10;
+            stroke-linecap: round;
+            stroke-dasharray: 408;
+            stroke-dashoffset: 408;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .result-ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #4f46e5;
+        }
+
+        .restart-btn {
+            padding: 16px 40px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.35);
+        }
+
+        /* ========== СТАРТОВЫЙ ЭКРАН ========== */
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen .emoji-main {
+            font-size: 80px;
+            display: block;
+            margin-bottom: 15px;
+            animation: bounce 2s ease infinite;
+        }
+
+        .start-screen h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .start-screen p {
+            color: #6b7280;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-features {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .feature-emoji {
+            font-size: 28px;
+        }
+
+        .feature-text {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .start-btn {
+            padding: 18px 50px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(79, 70, 229, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Блик на кнопке старта */
+        .start-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                transparent,
+                rgba(255, 255, 255, 0.1),
+                transparent
+            );
+            transform: rotate(45deg);
+            animation: btnShine 3s ease infinite;
+        }
+
+        @keyframes btnShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            30%, 100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        /* ========== АДАПТИВНОСТЬ ========== */
+        @media (max-width: 600px) {
+            .quiz-card {
+                padding: 25px 20px;
+            }
+
+            .header h1, .start-screen h1 {
+                font-size: 1.6rem;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .result-score {
+                font-size: 2.5rem;
+            }
+
+            .start-features {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== ФОНОВЫЕ ЧАСТИЦЫ ========== -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="quiz-card">
+
+            <!-- ========== СТАРТОВЫЙ ЭКРАН ========== -->
+            <div class="start-screen" id="startScreen">
+                <span class="emoji-main">⚽</span>
+                <h1>Футбольный Квиз</h1>
+                <p>Проверь свои знания о самом популярном виде спорта в мире! 10 вопросов разной сложности ждут тебя 🏆</p>
+
+                <!-- Иконки-фичи -->
+                <div class="start-features">
+                    <div class="feature">
+                        <span class="feature-emoji">📝</span>
+                        <span class="feature-text">10 вопросов</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-emoji">⚡</span>
+                        <span class="feature-text">Без таймера</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-emoji">🏆</span>
+                        <span class="feature-text">Результат</span>
+                    </div>
+                </div>
+
+                <button class="start-btn" onclick="startQuiz()">Начать тест 🚀</button>
+            </div>
+
+            <!-- ========== ЭКРАН ВОПРОСОВ ========== -->
+            <div class="quiz-screen" id="quizScreen" style="display: none;">
+                <div class="header">
+                    <span class="emoji-main">⚽</span>
+                    <h1>Футбольный Квиз</h1>
+                </div>
+
+                <!-- Прогресс-бар -->
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span id="progressText">Вопрос 1 из 10</span>
+                        <span id="scoreText">Счёт: 0</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Контейнер вопроса -->
+                <div class="question-container" id="questionContainer">
+                    <div class="question-emoji" id="questionEmoji">🤔</div>
+                    <div class="question-text" id="questionText"></div>
+                    <div class="options" id="optionsContainer"></div>
+                </div>
+
+                <!-- Кнопка "Далее" -->
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+                    Далее ➡️
+                </button>
+            </div>
+
+            <!-- ========== ЭКРАН РЕЗУЛЬТАТОВ ========== -->
+            <div class="result-screen" id="resultScreen">
+                <span class="result-emoji" id="resultEmoji">🏆</span>
+                <div class="result-title" id="resultTitle">Отлично!</div>
+
+                <!-- Кольцевая диаграмма -->
+                <div class="result-ring">
+                    <svg width="160" height="160" viewBox="0 0 160 160">
+                        <!-- Градиент для кольца -->
+                        <defs>
+                            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#4f46e5"/>
+                                <stop offset="100%" style="stop-color:#7c3aed"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="result-ring-bg" cx="80" cy="80" r="65"/>
+                        <circle class="result-ring-fill" id="resultRing" cx="80" cy="80" r="65"/>
+                    </svg>
+                    <div class="result-ring-text" id="resultPercent">0%</div>
+                </div>
+
+                <div class="result-score">
+                    <span id="resultCorrect">0</span> / <span id="resultTotal">10</span>
+                </div>
+                <div class="result-message" id="resultMessage"></div>
+                <button class="restart-btn" onclick="restartQuiz()">Пройти снова 🔄</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // МАССИВ ВОПРОСОВ (10 вопросов по футболу)
+        // ==========================================
+        const questions = [
+            {
+                emoji: "🏆",
+                question: "Какая сборная выиграла Чемпионат мира по футболу 2022 года в Катаре?",
+                options: ["🇫🇷 Франция", "🇦🇷 Аргентина", "🇧🇷 Бразилия", "🇩🇪 Германия"],
+                correct: 1 // индекс правильного ответа (Аргентина)
+            },
+            {
+                emoji: "🥅",
+                question: "Сколько игроков от одной команды одновременно находятся на поле во время матча?",
+                options: ["9 игроков", "10 игроков", "11 игроков", "12 игроков"],
+                correct: 2 // 11 игроков
+            },
+            {
+                emoji: "👟",
+                question: "Какой футболист получил наибольшее количество «Золотых мячей» (Ballon d'Or)?",
+                options: ["🇵🇹 Криштиану Роналду", "🇦🇷 Лионель Месси", "🇧🇷 Пеле", "🇫🇷 Мишель Платини"],
+                correct: 1 // Лионель Месси (8)
+            },
+            {
+                emoji: "🌍",
+                question: "В какой стране зародился современный футбол?",
+                options: ["🇧🇷 Бразилия", "🇪🇸 Испания", "🏴 Англия", "🇮🇹 Италия"],
+                correct: 2 // Англия
+            },
+            {
+                emoji: "⏱️",
+                question: "Сколько минут длится один тайм в стандартном футбольном матче?",
+                options: ["30 минут", "40 минут", "45 минут", "60 минут"],
+                correct: 2 // 45 минут
+            },
+            {
+                emoji: "🟨",
+                question: "Что означает жёлтая карточка в футболе?",
+                options: ["Удаление с поля", "Предупреждение", "Пенальти", "Замена игрока"],
+                correct: 1 // Предупреждение
+            },
+            {
+                emoji: "🏟️",
+                question: "В каком году был проведён первый Чемпионат мира по футболу?",
+                options: ["1920 год", "1928 год", "1930 год", "1934 год"],
+                correct: 2 // 1930 год, Уругвай
+            },
+            {
+                emoji: "⚡",
+                question: "Какой клуб является самым титулованным в истории Лиги Чемпионов УЕФА?",
+                options: ["🇪🇸 Барселона", "🇩🇪 Бавария", "🇮🇹 Милан", "🇪🇸 Реал Мадрид"],
+                correct: 3 // Реал Мадрид
+            },
+            {
+                emoji: "🧤",
+                question: "Какой позиции на поле соответствует номер 1 у вратаря?",
+                options: ["Защитник", "Полузащитник", "Вратарь", "Нападающий"],
+                correct: 2 // Вратарь
+            },
+            {
+                emoji: "🎯",
+                question: "Что такое «хет-трик» в футболе?",
+                options: [
+                    "Три угловых за матч",
+                    "Три гола одного игрока за матч",
+                    "Три жёлтые карточки",
+                    "Три замены за тайм"
+                ],
+                correct: 1 // Три гола одного игрока
+            }
+        ];
+
+        // ==========================================
+        // ПЕРЕМЕННЫЕ СОСТОЯНИЯ
+        // ==========================================
+        let currentQuestion = 0; // текущий номер вопроса
+        let score = 0;           // количество правильных ответов
+        let answered = false;    // флаг: ответили ли на текущий вопрос
+
+        // ==========================================
+        // ФУНКЦИЯ: СОЗДАНИЕ ФОНОВЫХ ЧАСТИЦ
+        // ==========================================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const emojis = ['⚽', '🏆', '⭐', '🥇', '🎯', '👟'];
+
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.fontSize = (Math.random() * 20 + 14) + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                particle.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ==========================================
+        // ФУНКЦИЯ: НАЧАТЬ ТЕСТ
+        // ==========================================
+        function startQuiz() {
+            // Скрываем стартовый экран, показываем экран вопросов
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+
+            // Сбрасываем счётчики
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+
+            // Загружаем первый вопрос
+            loadQuestion();
+        }
+
+        // ==========================================
+        // ФУНКЦИЯ: ЗАГРУЗКА ВОПРОСА
+        // ==========================================
+        function loadQuestion() {
+            answered = false; // разрешаем выбирать ответ
+            const q = questions[currentQuestion];
+
+            // Обновляем текст вопроса и эмодзи
+            document.getElementById('questionEmoji').textContent = q.emoji;
+            document.getElementById('questionText').textContent = q.question;
+
+            // Обновляем прогресс-бар и текст
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent =
+                `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+            document.getElementById('scoreText').textContent = `Счёт: ${score}`;
+
+            // Скрываем кнопку "Далее"
+            document.getElementById('nextBtn').classList.remove('show');
+
+            // Генерируем кнопки вариантов ответов
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.classList.remove('locked');
+            optionsContainer.innerHTML = ''; // очищаем старые кнопки
+
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.innerHTML = `
+                    <span class="option-letter">${letters[index]}</span>
+                    <span>${option}</span>
+                `;
+                // Привязываем обработчик клика с индексом ответа
+                btn.addEventListener('click', () => selectAnswer(index, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            // Перезапускаем анимацию появления вопроса
+            const questionContainer = document.getElementById('questionContainer');
+            questionContainer.style.animation = 'none';
+            // Принудительный reflow для перезапуска CSS-анимации
+            void questionContainer.offsetWidth;
+            questionContainer.style.animation = 'questionSlide 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+        }
+
+        // ==========================================
+        // ФУНКЦИЯ: ВЫБОР ОТВЕТА
+        // ==========================================
+        function selectAnswer(selectedIndex, btnElement) {
+            if (answered) return; // предотвращаем повторный выбор
+            answered = true;
+
+            const q = questions[currentQuestion];
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            // Блокируем все кнопки
+            document.getElementById('optionsContainer').classList.add('locked');
+
+            // Проверяем правильность
+            if (selectedIndex === q.correct) {
+                // Правильный ответ — зелёная подсветка
+                btnElement.classList.add('correct');
+                score++;
+            } else {
+                // Неправильный ответ — красная подсветка
+                btnElement.classList.add('wrong');
+                // Подсвечиваем правильный ответ зелёным
+                allButtons[q.correct].classList.add('correct');
+            }
+
+            // Обновляем счёт
+            document.getElementById('scoreText').textContent = `Счёт: ${score}`;
+
+            // Показываем кнопку "Далее"
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        // ==========================================
+        // ФУНКЦИЯ: СЛЕДУЮЩИЙ ВОПРОС
+        // ==========================================
+        function nextQuestion() {
+            currentQuestion++;
+
+            // Если вопросы закончились — показываем результаты
+            if (currentQuestion >= questions.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // ==========================================
+        // ФУНКЦИЯ: ПОКАЗАТЬ РЕЗУЛЬТАТЫ
+        // ==========================================
+        function showResults() {
+            // Скрываем экран вопросов, показываем результаты
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            const percent = Math.round((score / questions.length) * 100);
+
+            // Заполняем данные результата
+            document.getElementById('resultCorrect').textContent = score;
+            document.getElementById('resultTotal').textContent = questions.length;
+            document.getElementById('resultPercent').textContent = percent + '%';
+
+            // Анимация кольцевой диаграммы
+            const circumference = 2 * Math.PI * 65; // ~408
+            const offset = circumference - (percent / 100) * circumference;
+
+            // Запускаем анимацию кольца с небольшой задержкой
+            setTimeout(() => {
+                document.getElementById('resultRing').style.strokeDashoffset = offset;
+            }, 300);
+
+            // Эмодзи, заголовок и сообщение в зависимости от результата
+            let emoji, title, message;
+
+            if (percent === 100) {
+                emoji = "🏆";
+                title = "Идеально!";
+                message = "Ты настоящий футбольный эксперт! 🌟 Все 10 из 10 — невероятный результат!";
+            } else if (percent >= 80) {
+                emoji = "🥇";
+                title = "Отлично!";
+                message = "Ты отлично разбираешься в футболе! Почти идеальный результат! ⚡";
+            } else if (percent >= 60) {
+                emoji = "🥈";
+                title = "Хорошо!";
+                message = "Неплохой результат! Ты знаешь основы футбола, но есть куда расти 💪";
+            } else if (percent >= 40) {
+                emoji = "🥉";
+                title = "Неплохо!";
+                message = "Есть базовые знания, но стоит больше смотреть футбол 📺⚽";
+            } else {
+                emoji = "📚";
+                title = "Нужно подучить!";
+                message = "Не расстраивайся! Посмотри пару матчей и попробуй снова 😊⚽";
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        // ==========================================
+        // ФУНКЦИЯ: ПЕРЕЗАПУСТИТЬ ТЕСТ
+        // ==========================================
+        function restartQuiz() {
+            // Скрываем результаты
+            document.getElementById('resultScreen').style.display = 'none';
+
+            // Сбрасываем кольцо
+            document.getElementById('resultRing').style.strokeDashoffset = 408;
+
+            // Показываем стартовый экран
+            document.getElementById('startScreen').style.display = 'block';
+
+            // Сбрасываем счётчики
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+        }
+
+        // ==========================================
+        // ЗАПУСК: создаём частицы при загрузке
+        // ==========================================
+        createParticles();
+    </script>
+</body>
+</html>
